@@ -1,0 +1,160 @@
+\def\PaperTitle{Counting 3-divided words by prefix intervals}
+\input{layout.tex}
+\begin{document}
+\titleblock{Counting 3-divided words by prefix intervals}
+
+\key{Abstract.} We give a finite counting recurrence for OEIS A210109.
+For a fixed prefix ending at the second cut, all admissible completions
+form a single final interval. Passing a cutoff to the children of a prefix
+prevents duplicate counts. A binary decision diagram evaluates the union
+of the same sets through length 39. For any fixed alphabet size $q\ge2$
+and number of blocks $k\ge2$, the fraction of words that fail to be
+$k$-divided is $\Theta_{q,k}(1/n)$.
+
+\sect{1 \quad From permutations to two inequalities}
+Use the ordered alphabet $0,\ldots,q-1$. Following Sloane [1], a word
+is $k$-divided if it splits into $k$ nonempty blocks and is strictly
+lexicographically smaller than every nonidentity permutation of the
+blocks. Let $A_{q,k}(n)$ count such words of length $n$. In particular
+$A_{2,3}(n)$ is A210109. We count words once even if many cuts work.
+
+Write $\val(U)$ for the base-$q$ integer represented by $U$, preserving
+its length including leading zeros. For $U$ nonempty define
+\[
+ \rho(U)=\frac{\val(U)}{q^{|U|}-1}.
+\]
+\key{Lemma 1.} A specific split works exactly when the block ranks
+are strictly increasing.
+
+\emph{Proof.} The words $UV,VU$ have equal length. Comparing their
+integers gives $UV<VU$ exactly when
+$\val(U)(q^{|V|}-1)<\val(V)(q^{|U|}-1)$. Thus every adjacent pair
+must have increasing ranks. Conversely, if the ranks strictly increase,
+every other permutation can be sorted by adjacent inversions, each
+swap strictly decreasing the whole word. The original order is the
+unique minimum.\finish
+
+\sect{2 \quad A recurrence with a cutoff}
+Fix $n$. A prefix $P$ of length $j<n$ corresponds to a half-open
+interval $I(P)=[L,R)$ of integers, where
+\[
+ B=q^{n-j},\qquad L=B\val(P),\qquad R=L+B.
+\]
+Set $\val(\varnothing)=0$. For every split $P=XY$ into two nonempty
+blocks with $\rho(X)<\rho(Y)$, the suffix $Z$ of length $n-j$ must have
+$\val(Z)>(B-1)\rho(Y)$. Define
+\[
+ S(P)=L+\min\Bigl(\{B\}\cup
+ \{1+\lfloor(B-1)\rho(Y)\rfloor:
+        P=XY,\ \rho(X)<\rho(Y)\}\Bigr).
+\]
+All splits at this second cut therefore accept exactly $[S(P),R)$
+in union. A tie at the threshold is excluded by the added one.
+If no split qualifies the interval is empty.
+
+\newpage
+\sect{2.1 \quad Counting each word at its earliest second cut}
+\key{Theorem 2.} Start with $A_{q,3}(n)=F(\varnothing,q^n)$.
+For a prefix $P$ and a nonnegative integer cap $h$, put $F(P,h)=0$
+when $|P|=n$ or $h\le L$. Otherwise put $H=\min(h,R)$ and use
+\begin{equation}
+ F(P,h)=(H-S(P))_+ + \sum_{d=0}^{q-1}
+     F\bigl(Pd,\min(H,S(P))\bigr),
+ \qquad t_+=\max(t,0).
+\end{equation}
+\emph{Proof.} Count completions in $I(P)$ below $h$ having a valid
+second cut at or after position $j$. At $j=n$ no third block remains.
+At smaller $j$, the intersection of the current tail with $[L,H)$
+has size $(H-S(P))_+$. The remainder lies strictly below both $H$ and
+$S(P)$. Partition it by the next digit and apply induction on $n-j$.
+At the root all completions are available, proving the formula.\finish
+
+For instance, the word $00111$ admits both $0|01|11$ and $0|011|1$.
+At prefix $001$ the threshold for the last two bits is $2$, so the
+indices $6,7$ are counted together. The cap passed down excludes $7$
+from the later split. The recurrence has auxiliary states and can take
+exponential time. It does not assume a fixed-order linear recurrence.
+
+\sect{3 \quad Evaluation by binary decision diagrams}
+For each composition $a+b+c=n$ into positive parts form the conjunction
+of the comparisons of the first two and last two blocks. Take the
+Boolean union over compositions. With the bits in their natural order
+we use reduced ordered binary decision diagrams [2]. The terminal nodes
+are false and true. A node with identical children is replaced by its
+child. Nodes with the same bit and ordered children are merged.
+
+For adjacent blocks of lengths $a,b$ and values $x,y$, the test is
+\[
+ y\ge T(x)=1+\left\lfloor\frac{x(2^b-1)}{2^a-1}\right\rfloor .
+\]
+A partial assignment of the leading bits of $x$ gives a consecutive
+range. When $T$ agrees at its endpoints, monotonicity allows the
+remaining bits of $x$ to be skipped. Otherwise branch on the next bit.
+The final comparison with a constant is built by halving the interval
+of $y$. Boolean operations branch at the earliest bit tested by either
+input, keeping the other input unchanged if it skips that bit.
+
+Number the bits from zero and put both terminals at level $n$. Give
+them weights $0,1$. For a node at level $i$ with children $l,r$, set
+\[
+ W(v)=2^{i(l)-i-1}W(l)+2^{i(r)-i-1}W(r).
+\]
+Each skipped bit is free, accounting for the powers of two. The answer
+is $2^{i(v_0)}W(v_0)$ at the root $v_0$, including a terminal root.
+
+\newpage
+\sect{4 \quad A bound for the exceptional words}
+\key{Theorem 3.} For fixed $q,k\ge2$, as $n\to\infty$,
+\[
+ q^n-A_{q,k}(n)=\Theta_{q,k}(q^n/n).
+\]
+\emph{Lower bound.} Each orbit under cyclic rotation contains a
+lexicographically maximal word. Such a word cannot be $k$-divided,
+since moving the first block to the end must give a strictly larger
+word. Every orbit has at most $n$ elements.
+
+\emph{Upper bound.} Sample independent uniform digits, writing $M=q-1$.
+Let $r$ count the initial copies of $M$. Discard $r\ge\lfloor n/2\rfloor$,
+an event of probability $q^{-\lfloor n/2\rfloor}$. Given a smaller $r$,
+the last $\lfloor n/2\rfloor$ digits are still independent and uniform.
+Divide these into $k-1$ consecutive windows of length at least
+$\lfloor\lfloor n/2\rfloor/(k-1)\rfloor$. In window $i$, $1\le i<k$,
+seek $r+i$ consecutive copies of $M$ followed by a smaller digit, all
+inside the window. If all occur, start block $i+1$ at the selected
+occurrence. The initial runs strictly increase and end inside their
+blocks, so the ranks increase by Lemma 1's comparison.
+
+At a given start the pattern has probability $p_i=(q-1)q^{-r-i-1}$.
+In a chunk of length $r+i+\lceil2/p_i\rceil$, the number $X$ of
+occurrences has mean at least two. Overlapping occurrences at distinct
+starts are incompatible and disjoint ones independent. Hence
+$\operatorname{Var}X\le\mathbb E X$ and $\Pr(X=0)\le1/2$ by Chebyshev.
+Chunk length is at most $C_{q,k}q^r$. Using disjoint chunks and a union
+bound over windows, conditional failure has probability at most
+$C\exp(-cnq^{-r})$ for constants $C,c>0$ depending only on $q,k$.
+
+Since $\Pr(r=s)\le q^{-s}$, it remains to bound
+$\sum_{s\ge0}q^{-s}\exp(-cnq^{-s})$. For $s>\lfloor\log_q n\rfloor$
+the geometric tail is $O(1/n)$. For the other indices set
+$j=\lfloor\log_q n\rfloor-s$ and bound by
+$n^{-1}\sum_{j\ge0} q^{j+1}\exp(-cq^j)$. This converges.\finish
+
+\sect{5 \quad Computations and references}
+The threshold implementation reproduces all 36 terms in [1].
+\begin{center}\small
+\begin{tabular}{rrrr}\toprule
+$n$ & $A_{2,3}(n)$ & $2^n-A_{2,3}(n)$ & Nonterminal nodes\\\midrule
+36 & 62,280,978,042 & 6,438,498,694 & 1,535,180\\
+37 & 124,920,847,797 & 12,518,105,675 & 2,221,961\\
+38 & 250,520,280,898 & 24,357,626,046 & 3,307,834\\
+39 & 502,325,424,247 & 47,430,389,641 & 4,803,772\\\bottomrule
+\end{tabular}
+\end{center}
+{\small Direct permutation tests cover binary lengths through 12. At 37 a
+second construction compares swapped blocks bit by bit in reversed cut
+order. Both implementations share the diagram engine. See \repo.
+This is a research preprint without peer review.\par
+[1] N. J. A. Sloane. \href{https://oeis.org/A210109}{OEIS A210109}, 2012.
+Table extensions by D. Applegate and M. S. Branicky. Accessed 14 December 2026.\par
+[2] R. E. Bryant. \href{https://doi.org/10.1109/TC.1986.1676819}{Graph-based algorithms for Boolean function manipulation}. \emph{IEEE Trans. Comput.} C-35 (1986), 677--691.\par}
+\end{document}

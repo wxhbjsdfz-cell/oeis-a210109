@@ -1,0 +1,13 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.lake/
+*.olean
+*.ilean
+*.log
+*.aux
+*.xdv
+*.out
+tmp/
+divided
+regenerated.txt
